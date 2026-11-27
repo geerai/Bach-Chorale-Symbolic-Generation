@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A two-stage LSTM system for symbolic soprano generation and Bach-style four-part harmonization.">
+  <title>Bach Chorale Symbolic Generation — Geer Ai</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="Project home">BC<span>/</span>SG</a>
+    <nav aria-label="Primary navigation">
+      <a href="#system">System</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#evaluation">Evaluation</a>
+      <a href="#limitations">Limitations</a>
+    </nav>
+    <a class="header-link" href="https://github.com/geerai/Bach-Chorale-Symbolic-Generation">Source code</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">CSE 153 · Symbolic music generation</p>
+        <h1>From one melodic line to a four-part chorale.</h1>
+        <p class="dek">A two-stage LSTM system that first composes a soprano melody, then generates alto, tenor, and bass conditioned on that melody.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#listen">Listen to the system</a>
+          <a class="button secondary" href="assets/bach-chorale-case-study.pdf">Read the case study</a>
+        </div>
+        <dl class="hero-stats" aria-label="Project summary">
+          <div><dt>368</dt><dd>four-part chorales</dd></div>
+          <div><dt>2</dt><dd>generation tasks</dd></div>
+          <div><dt>48</dt><dd>shared tokens</dd></div>
+        </dl>
+      </div>
+      <div class="hero-visual" aria-label="Four-voice symbolic music visualization">
+        <div class="staff-grid" aria-hidden="true">
+          <span class="voice-label soprano-label">S</span>
+          <span class="voice-label alto-label">A</span>
+          <span class="voice-label tenor-label">T</span>
+          <span class="voice-label bass-label">B</span>
+          <i class="note n1"></i><i class="note n2"></i><i class="note n3"></i><i class="note n4"></i>
+          <i class="note n5"></i><i class="note n6"></i><i class="note n7"></i><i class="note n8"></i>
+          <i class="note n9"></i><i class="note n10"></i><i class="note n11"></i><i class="note n12"></i>
+          <i class="note n13"></i><i class="note n14"></i><i class="note n15"></i><i class="note n16"></i>
+        </div>
+        <p><strong>Input:</strong> no prompt, or a complete soprano line<br><strong>Output:</strong> symbolic notes on an eighth-note grid</p>
+      </div>
+    </section>
+
+    <section class="listen-band" id="listen">
+      <div>
+        <p class="eyebrow light">Full pipeline</p>
+        <h2>Hear the model build the texture.</h2>
+        <p>First hear the melody produced by Task 1. Then hear the same melody harmonized by Task 2.</p>
+      </div>
+      <div class="audio-pair">
+        <article class="audio-card dark-card">
+          <span>01</span>
+          <h3>Generated soprano</h3>
+          <audio controls preload="metadata" src="assets/audio/pipeline-generated-soprano.wav"></audio>
+        </article>
+        <article class="audio-card dark-card">
+          <span>02</span>
+          <h3>Generated four-part chorale</h3>
+          <audio controls preload="metadata" src="assets/audio/pipeline-generated-chorale.wav"></audio>
+        </article>
+      </div>
+    </section>
+
+    <section class="section system" id="system">
+      <div class="section-heading">
+        <p class="eyebrow">System design</p>
+        <h2>Two models, one musical pipeline</h2>
+        <p>The first model learns melodic succession. The second sees the complete soprano and predicts three aligned lower voices.</p>
+      </div>
+      <div class="pipeline" role="img" aria-label="Random seed passes through melody LSTM to produce soprano; soprano and beat position pass through a bidirectional LSTM to produce alto, tenor, and bass">
+        <div class="pipeline-node input-node"><small>Start token</small><strong>Random pitch</strong></div>
+        <div class="connector"><span>Task 1</span></div>
+        <div class="pipeline-node model-node"><small>871K parameters</small><strong>Melody LSTM</strong></div>
+        <div class="connector"><span>192 steps</span></div>
+        <div class="pipeline-node soprano-node"><small>Condition</small><strong>Soprano</strong></div>
+        <div class="connector"><span>Task 2</span></div>
+        <div class="pipeline-node model-node wide"><small>2.35M parameters</small><strong>Bidirectional harmonizer</strong></div>
+        <div class="voice-stack"><b>Alto</b><b>Tenor</b><b>Bass</b></div>
+      </div>
+    </section>
+
+    <section class="section representation">
+      <div class="section-heading narrow">
+        <p class="eyebrow">Representation</p>
+        <h2>A simple aligned grid</h2>
+        <p>Each voice is quantized to eighth-note steps. The token at each step is the MIDI pitch currently sounding; rests receive a dedicated pitch value before vocabulary encoding.</p>
+      </div>
+      <div class="representation-layout">
+        <div class="token-grid" aria-label="Example SATB token grid">
+          <div class="grid-head"></div><div class="grid-head">0</div><div class="grid-head">1</div><div class="grid-head">2</div><div class="grid-head">3</div><div class="grid-head">4</div><div class="grid-head">5</div>
+          <div class="row-name sop">S</div><div>67</div><div>67</div><div>69</div><div>71</div><div>71</div><div>72</div>
+          <div class="row-name alt">A</div><div>64</div><div>64</div><div>65</div><div>67</div><div>67</div><div>67</div>
+          <div class="row-name ten">T</div><div>60</div><div>60</div><div>60</div><div>62</div><div>62</div><div>64</div>
+          <div class="row-name bass">B</div><div>48</div><div>48</div><div>53</div><div>55</div><div>55</div><div>48</div>
+        </div>
+        <div class="representation-notes">
+          <article><b>0.5 quarter notes</b><span>Temporal resolution</span></article>
+          <article><b>64 steps</b><span>Training window</span></article>
+          <article><b>32 steps</b><span>Window stride</span></article>
+          <article><b>80 / 10 / 10</b><span>Split by chorale</span></article>
+        </div>
+      </div>
+      <figure class="wide-figure">
+        <img src="assets/images/dataset-exploration.png" alt="Plots of soprano pitch-class frequency, MIDI pitch range, and chorale length">
+        <figcaption>The corpus contains 18,708 soprano notes spanning MIDI 57–81; the average chorale length is 54.3 quarter notes.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section experiments" id="experiments">
+      <article class="experiment task-one">
+        <div class="task-number">Task 1</div>
+        <div class="experiment-copy">
+          <p class="eyebrow">Unconditional generation</p>
+          <h2>Compose a soprano from scratch</h2>
+          <p>A two-layer autoregressive LSTM predicts the next soprano token. Temperature-scaled top-k sampling turns the learned distribution into a 192-step melody.</p>
+          <dl class="detail-list">
+            <div><dt>Baseline</dt><dd>Laplace-smoothed unigram model</dd></div>
+            <div><dt>Training target</dt><dd>Next-token cross-entropy</dd></div>
+            <div><dt>Sampling</dt><dd>Temperature 0.9, top-k 10</dd></div>
+          </dl>
+          <div class="mini-audio">
+            <label for="task1-audio">Generated soprano example</label>
+            <audio id="task1-audio" controls preload="metadata" src="assets/audio/task1-generated-soprano.wav"></audio>
+          </div>
+        </div>
+        <figure><img src="assets/images/task1-generated-soprano.png" alt="Piano-roll visualization of a generated soprano melody"><figcaption>Generated melody, rendered back from grid tokens.</figcaption></figure>
+      </article>
+
+      <article class="experiment task-two">
+        <div class="task-number">Task 2</div>
+        <div class="experiment-copy">
+          <p class="eyebrow">Conditioned generation</p>
+          <h2>Harmonize a complete soprano</h2>
+          <p>A bidirectional LSTM reads soprano pitch and metrical position. Three independent heads predict alto, tenor, and bass at every frame.</p>
+          <dl class="detail-list">
+            <div><dt>Baseline</dt><dd>Majority vote for each soprano pitch</dd></div>
+            <div><dt>Condition</dt><dd>Soprano pitch + 8-position beat embedding</dd></div>
+            <div><dt>Training target</dt><dd>Sum of three cross-entropy losses</dd></div>
+          </dl>
+        </div>
+        <figure><img src="assets/images/task2-reference-vs-generated.png" alt="Piano-roll comparison between Bach reference and generated harmonization"><figcaption>The same held-out soprano with Bach's lower voices and the model prediction.</figcaption></figure>
+      </article>
+    </section>
+
+    <section class="section evaluation" id="evaluation">
+      <div class="section-heading">
+        <p class="eyebrow">Evaluation</p>
+        <h2>Baselines before claims</h2>
+        <p>The metrics test whether the models learned more than pitch frequency or a static soprano-to-chord lookup. They do not, by themselves, establish musical quality.</p>
+      </div>
+      <div class="metric-grid">
+        <article class="metric-card accent">
+          <span>Task 1 · test perplexity</span>
+          <strong>2.94</strong>
+          <p>versus <b>13.05</b> for the unigram baseline</p>
+        </article>
+        <article class="metric-card">
+          <span>Pitch-class KL</span>
+          <strong>0.3275</strong>
+          <p>distributional distance from the corpus</p>
+        </article>
+        <article class="metric-card">
+          <span>Repeated 4-grams</span>
+          <strong>43.7%</strong>
+          <p>short local material is frequently reused</p>
+        </article>
+        <article class="metric-card">
+          <span>Repeated 8-grams</span>
+          <strong>3.8%</strong>
+          <p>long exact repetitions are less common</p>
+        </article>
+      </div>
+
+      <div class="accuracy-panel">
+        <div>
+          <h3>Frame accuracy by lower voice</h3>
+          <p>The LSTM improves on the majority-vote baseline for all three voices, showing that temporal soprano context contributes useful information.</p>
+          <div class="accuracy-row"><span>Alto</span><div class="bar baseline" style="--value:28.9%">28.9%</div><div class="bar model" style="--value:40.8%">40.8%</div></div>
+          <div class="accuracy-row"><span>Tenor</span><div class="bar baseline" style="--value:29.1%">29.1%</div><div class="bar model" style="--value:37.4%">37.4%</div></div>
+          <div class="accuracy-row"><span>Bass</span><div class="bar baseline" style="--value:22.3%">22.3%</div><div class="bar model" style="--value:30.3%">30.3%</div></div>
+          <div class="legend"><i class="baseline-key"></i> Majority vote <i class="model-key"></i> LSTM</div>
+        </div>
+        <aside>
+          <span>Voice crossing</span>
+          <strong>0.6%</strong>
+          <p>Generated example, compared with 3.1% in its Bach reference. This may reflect conservative lower-voice motion—not superior counterpoint.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section examples" aria-labelledby="examples-title">
+      <div class="section-heading narrow">
+        <p class="eyebrow">Listening comparison</p>
+        <h2 id="examples-title">Reference, prediction, pipeline</h2>
+        <p>Use the tabs to compare the held-out Bach example with the conditioned output, or hear the fully generated pipeline.</p>
+      </div>
+      <div class="example-tabs" role="tablist" aria-label="Listening examples">
+        <button role="tab" aria-selected="true" aria-controls="reference-panel" id="reference-tab">Held-out reference</button>
+        <button role="tab" aria-selected="false" aria-controls="generated-panel" id="generated-tab">Conditioned output</button>
+        <button role="tab" aria-selected="false" aria-controls="pipeline-panel" id="pipeline-tab">Full pipeline</button>
+      </div>
+      <div class="example-panel" role="tabpanel" id="reference-panel" aria-labelledby="reference-tab">
+        <div><span>Bach reference</span><h3>Original lower voices for the held-out soprano</h3><p>This is the target used for frame-level comparison, not the only musically valid answer.</p></div>
+        <audio controls preload="metadata" src="assets/audio/task2-bach-reference.wav"></audio>
+      </div>
+      <div class="example-panel" role="tabpanel" id="generated-panel" aria-labelledby="generated-tab" hidden>
+        <div><span>Model prediction</span><h3>Three generated lower voices</h3><p>The output maintains voice order but is often less active than the Bach realization.</p></div>
+        <audio controls preload="metadata" src="assets/audio/task2-generated-harmonization.wav"></audio>
+      </div>
+      <div class="example-panel" role="tabpanel" id="pipeline-panel" aria-labelledby="pipeline-tab" hidden>
+        <div><span>End-to-end result</span><h3>Generated soprano and generated harmony</h3><p>Task 1 supplies a new condition; Task 2 completes the four-part texture.</p></div>
+        <audio controls preload="metadata" src="assets/audio/pipeline-generated-chorale.wav"></audio>
+      </div>
+    </section>
+
+    <section class="section limitations" id="limitations">
+      <div class="section-heading">
+        <p class="eyebrow">Critical reflection</p>
+        <h2>What the representation cannot hear</h2>
+      </div>
+      <div class="limitation-grid">
+        <article><span>01</span><h3>Onset vs. sustain</h3><p>Repeated pitch tokens cannot distinguish one held note from multiple re-articulations.</p></article>
+        <article><span>02</span><h3>Quantized rhythm</h3><p>The eighth-note grid discards finer rhythmic detail, articulation, dynamics, and expressive timing.</p></article>
+        <article><span>03</span><h3>Single-reference scoring</h3><p>Frame accuracy rejects a musically valid alternative whenever it differs from Bach's realization.</p></article>
+        <article><span>04</span><h3>Implicit structure</h3><p>Key, chord function, cadence, phrase, and voice-leading rules are not explicitly encoded.</p></article>
+      </div>
+      <div class="next-work">
+        <h3>Next research iteration</h3>
+        <p>Move to event-based pitch-duration tokens, onset-level evaluation, explicit parallel-fifth and octave checks, and an autoregressive harmonizer that models dependencies among the lower voices.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><b>Bach Chorale Symbolic Generation</b><span>CSE 153 final project · Geer Ai</span></div>
+    <div><a href="assets/bach-chorale-case-study.pdf">Case study PDF</a><a href="https://github.com/geerai/Bach-Chorale-Symbolic-Generation">GitHub</a><a href="#top">Back to top</a></div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If this educational project supports your work, please cite it as follows."
+title: "Bach Chorale Symbolic Generation"
+type: software
+authors:
+  - family-names: "Ai"
+    given-names: "Geer"
+repository-code: "https://github.com/geerai/Bach-Chorale-Symbolic-Generation"
+url: "https://geerai.github.io/Bach-Chorale-Symbolic-Generation/"
+version: 1.0.0
+date-released: 2026-11-26

@@ -1,0 +1,8 @@
+matplotlib>=3.8
+music21>=9.1
+numpy>=1.26
+torch>=2.2
+
+# Case-study PDF build
+Pillow>=10.0
+reportlab>=4.0

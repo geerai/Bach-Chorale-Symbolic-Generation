@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "quantization_quarter_length": 0.5,
+  "sequence_length": 64,
+  "sequence_stride": 32,
+  "batch_size": 64,
+  "epochs": 40,
+  "learning_rate": 0.001,
+  "gradient_clip_norm": 1.0,
+  "split": {
+    "train": 0.8,
+    "validation": 0.1,
+    "test": 0.1
+  },
+  "melody_model": {
+    "embedding_dim": 64,
+    "hidden_dim": 256,
+    "layers": 2,
+    "dropout": 0.3,
+    "sampling_temperature": 0.9,
+    "sampling_top_k": 10
+  },
+  "harmonization_model": {
+    "pitch_embedding_dim": 64,
+    "position_embedding_dim": 16,
+    "positions_per_bar": 8,
+    "hidden_dim": 256,
+    "layers": 2,
+    "dropout": 0.3,
+    "bidirectional": true
+  }
+}

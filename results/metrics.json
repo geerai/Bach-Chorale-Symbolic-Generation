@@ -1,0 +1,32 @@
+{
+  "dataset": {
+    "usable_chorales": 368,
+    "train_chorales": 294,
+    "validation_chorales": 37,
+    "test_chorales": 37,
+    "vocabulary_size": 48,
+    "soprano_pitch_range_midi": [57, 81],
+    "average_chorale_length_quarter_notes": 54.3
+  },
+  "task_1_unconditional_soprano": {
+    "model_parameters": 871472,
+    "best_validation_perplexity": 2.84,
+    "test_perplexity": 2.94,
+    "unigram_baseline_perplexity": 13.05,
+    "pitch_class_kl_divergence": 0.3275,
+    "repeated_4gram_rate": 0.437,
+    "repeated_8gram_rate": 0.038
+  },
+  "task_2_soprano_conditioned_harmonization": {
+    "model_parameters": 2346256,
+    "frame_accuracy": {
+      "alto": {"lstm": 0.408, "majority_vote": 0.289},
+      "tenor": {"lstm": 0.374, "majority_vote": 0.291},
+      "bass": {"lstm": 0.303, "majority_vote": 0.223}
+    },
+    "voice_crossing_rate": {
+      "generated_example": 0.006,
+      "bach_reference_example": 0.031
+    }
+  }
+}
